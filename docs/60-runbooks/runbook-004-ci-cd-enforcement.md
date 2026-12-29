@@ -2,11 +2,11 @@
 document_id: MEMINIT-RUNBOOK-004
 type: RUNBOOK
 docops_version: 2.0
-last_updated: 2025-12-30
+last_updated: 2026-12-29
 status: Draft
 title: CI/CD Enforcement for Meminit Compliance
 owner: GitCmurf
-version: 0.4
+version: 0.5
 ---
 
 # Runbook: CI/CD Enforcement for Meminit Compliance
@@ -29,7 +29,8 @@ Block merges when governed documentation is non-compliant, using `meminit check`
 
 In `.github/workflows/ci.yml`:
 
-- Create a virtual environment first, then install using packaging metadata (`uv venv` followed by `uv pip install -e ".[dev]"`, or `pip install -e ".[dev]"`) so installed-package behavior is tested.
+- Run `uv venv` followed by `uv sync --locked --extra dev`. This installs the project and its development tools from `uv.lock` and fails if the lock is stale.
+- Run `uv run --locked --extra dev pre-commit run --all-files` in the Python job to exercise the locked tool versions.
 - Install Python 3.12 explicitly before `uv venv` so the workflow always provisions the intended interpreter, even when the runner's default Python differs.
 - Run:
   - `meminit doctor --root .` (preflight; fails on repo-level errors)
