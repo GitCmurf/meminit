@@ -33,6 +33,7 @@ In `.github/workflows/ci.yml`, set up Python 3.12 and choose the installation fo
 - **Meminit's own repository** uses `uv venv` followed by `uv sync --locked --extra dev` with the checked-in `pyproject.toml` and `uv.lock`. Its Python job runs `uv run --locked --extra dev pre-commit run --all-files`. The lock pins pre-commit, virtualenv and filelock. Isolated hook versions come from `.pre-commit-config.yaml`. Use `uv run --locked --extra dev` before the CLI commands below in this checkout.
 
 For both setups:
+
 - Run:
   - `meminit doctor --root .` (preflight; fails on repo-level errors)
   - `meminit check --root .` (enforcement; fails on any violations; scans all configured namespaces if `namespaces` is set)
@@ -312,6 +313,6 @@ meminit state remove MEMINIT-ADR-001
 
 ## Version History
 
-| Version | Date | Author | Change |
-| --- | --- | --- | --- |
-| 0.5 | 2026-12-29 | Codex | Distinguished standalone CLI setup from Meminit's locked development environment and isolated hooks. |
+| Version | Date       | Author | Change                                                                                               |
+| ------- | ---------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| 0.5     | 2026-12-29 | Codex  | Distinguished standalone CLI setup from Meminit's locked development environment and isolated hooks. |
