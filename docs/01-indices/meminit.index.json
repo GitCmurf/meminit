@@ -4318,7 +4318,7 @@
         "description": null,
         "document_id": "MEMINIT-RUNBOOK-004",
         "keywords": null,
-        "last_updated": "2025-12-30",
+        "last_updated": "2026-12-29",
         "namespace": "meminit",
         "open_blockers": [],
         "owner": "GitCmurf",
@@ -4858,12 +4858,5 @@
   "output_schema_version": "2.0",
   "success": true,
   "violations": [],
-  "warnings": [
-    {
-      "code": "CACHE_LOCK_HELD",
-      "message": "Index cache is unavailable; using a full rebuild without cache.",
-      "path": ".meminit/cache/index/.lock",
-      "severity": "warning"
-    }
-  ]
+  "warnings": []
 }
