@@ -29,7 +29,7 @@ Block merges when governed documentation is non-compliant, using `meminit check`
 
 In `.github/workflows/ci.yml`, set up Python 3.12 and choose the installation for your checkout.
 
-- **Adopting repositories**, including docs-only projects, can install the CLI with `pipx install git+https://github.com/GitCmurf/meminit.git@main`. For reproducible builds, replace `main` with a reviewed commit SHA. Ensure the pipx bin directory is on PATH. No project lockfile is needed.
+- **Adopting repositories**, including docs-only projects, can install the CLI with `pipx install git+https://github.com/GitCmurf/meminit.git@main`. To pin only the CLI source revision, replace `main` with a reviewed commit SHA. Pipx still resolves runtime dependencies at install time. Ensure the pipx bin directory is on PATH. No project lockfile is needed.
 - **Meminit's own repository** uses `uv venv` followed by `uv sync --locked --extra dev` with the checked-in `pyproject.toml` and `uv.lock`. Its Python job runs `uv run --locked --extra dev pre-commit run --all-files`. The lock pins pre-commit, virtualenv and filelock. Isolated hook versions come from `.pre-commit-config.yaml`. Use `uv run --locked --extra dev` before the CLI commands below in this checkout.
 
 For both setups:
