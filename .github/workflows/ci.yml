@@ -29,7 +29,7 @@ jobs:
       - name: Create virtual environment
         run: uv venv
       - name: Install dependencies
-        run: uv pip install --python .venv/bin/python -e ".[dev]"
+        run: uv sync --locked --extra dev
       - name: Meminit doctor (preflight)
         run: |
           uv run meminit doctor --root . --format json
@@ -56,7 +56,7 @@ jobs:
       - name: Create virtual environment
         run: uv venv
       - name: Install dependencies
-        run: uv pip install --python .venv/bin/python -e ".[dev]"
+        run: uv sync --locked --extra dev
       - name: Secret scan with gitleaks
         uses: gitleaks/gitleaks-action@v2
         env:
@@ -67,7 +67,7 @@ jobs:
           verbose: true
       - name: Enforce pre-commit rules
         run: |
-          uv run pre-commit run --all-files
+          uv run --locked --extra dev pre-commit run --all-files
       - name: Check all frontmatter envelopes
         run: |
           uv run python check_all_envelopes.py
@@ -92,7 +92,7 @@ jobs:
       - name: Create virtual environment
         run: uv venv
       - name: Install dependencies
-        run: uv pip install --python .venv/bin/python -e ".[dev]"
+        run: uv sync --locked --extra dev
       - name: Run slow scale tests
         env:
           MEMINIT_RUN_SLOW_SCALE: "1"

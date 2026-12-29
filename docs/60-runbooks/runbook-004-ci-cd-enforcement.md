@@ -2,11 +2,11 @@
 document_id: MEMINIT-RUNBOOK-004
 type: RUNBOOK
 docops_version: 2.0
-last_updated: 2025-12-30
+last_updated: 2026-12-29
 status: Draft
 title: CI/CD Enforcement for Meminit Compliance
 owner: GitCmurf
-version: 0.4
+version: 0.5
 ---
 
 # Runbook: CI/CD Enforcement for Meminit Compliance
@@ -27,10 +27,13 @@ Block merges when governed documentation is non-compliant, using `meminit check`
 
 ## Recommended GitHub Actions workflow (enforcement gate)
 
-In `.github/workflows/ci.yml`:
+In `.github/workflows/ci.yml`, set up Python 3.12 and choose the installation for your checkout.
 
-- Create a virtual environment first, then install using packaging metadata (`uv venv` followed by `uv pip install -e ".[dev]"`, or `pip install -e ".[dev]"`) so installed-package behavior is tested.
-- Install Python 3.12 explicitly before `uv venv` so the workflow always provisions the intended interpreter, even when the runner's default Python differs.
+- **Adopting repositories**, including docs-only projects, can install the CLI with `pipx install git+https://github.com/GitCmurf/meminit.git@main`. To pin only the CLI source revision, replace `main` with a reviewed commit SHA. Pipx still resolves runtime dependencies at install time. Ensure the pipx bin directory is on PATH. No project lockfile is needed.
+- **Meminit's own repository** uses `uv venv` followed by `uv sync --locked --extra dev` with the checked-in `pyproject.toml` and `uv.lock`. Its Python job runs `uv run --locked --extra dev pre-commit run --all-files`. The lock pins pre-commit, virtualenv and filelock. Isolated hook versions come from `.pre-commit-config.yaml`. Use `uv run --locked --extra dev` before the CLI commands below in this checkout.
+
+For both setups:
+
 - Run:
   - `meminit doctor --root .` (preflight; fails on repo-level errors)
   - `meminit check --root .` (enforcement; fails on any violations; scans all configured namespaces if `namespaces` is set)
@@ -307,3 +310,9 @@ meminit state remove MEMINIT-ADR-001
 3. **Validate**: Run `meminit doctor` before commits to catch state file issues
 4. **Generate indices**: Run `meminit index` to produce project status dashboards
 5. **CI enforcement**: `meminit check` runs without touching the mutable state file
+
+## Version History
+
+| Version | Date       | Author | Change                                                                                               |
+| ------- | ---------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| 0.5     | 2026-12-29 | Codex  | Distinguished standalone CLI setup from Meminit's locked development environment and isolated hooks. |

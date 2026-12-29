@@ -2,6 +2,7 @@ import tomllib
 from pathlib import Path
 
 import yaml
+from packaging.version import Version
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LICENSE_PATH = REPO_ROOT / "LICENSE"
@@ -34,9 +35,12 @@ def test_ci_jobs_create_a_virtual_environment_before_installing_dependencies():
     for job_name in ("docops", "python", "slow-scale"):
         steps = workflow["jobs"][job_name]["steps"]
         assert step_index_uses(steps, "actions/setup-python@v5") < step_index(steps, "uv venv")
-        assert step_index(steps, "uv venv") < step_index(
-            steps, 'uv pip install --python .venv/bin/python -e ".[dev]"'
-        )
+        assert step_index(steps, "uv venv") < step_index(steps, "uv sync --locked --extra dev")
+
+    steps = workflow["jobs"]["python"]["steps"]
+    assert step_index(steps, "uv sync --locked --extra dev") < step_index(
+        steps, "uv run --locked --extra dev pre-commit run --all-files"
+    )
 
 
 def test_gitleaks_scans_have_full_history_available():
@@ -155,6 +159,17 @@ def test_release_workflow_verifies_the_built_wheel_without_checkout_shadowing():
     assert "pytest -c /dev/null tests" in run_script
     assert 'cd "$GITHUB_WORKSPACE"' in run_script
     assert 'cd "$tmpdir"' not in run_script
+
+
+def test_pre_commit_lock_keeps_both_dependency_fixes():
+    """A single lock refresh must preserve both updates from PRs #23 and #25."""
+    with (REPO_ROOT / "uv.lock").open("rb") as stream:
+        packages = tomllib.load(stream)["package"]
+
+    for name, minimum in (("virtualenv", "21.14.13"), ("filelock", "4.3.0")):
+        versions = [Version(p["version"]) for p in packages if p["name"] == name]
+        assert versions, f"{name} missing from development lock"
+        assert min(versions) >= Version(minimum), (name, versions)
 
 
 def test_root_license_remains_apache_2_0():
