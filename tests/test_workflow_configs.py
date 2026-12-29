@@ -2,6 +2,7 @@ import tomllib
 from pathlib import Path
 
 import yaml
+from packaging.version import Version
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LICENSE_PATH = REPO_ROOT / "LICENSE"
@@ -155,6 +156,17 @@ def test_release_workflow_verifies_the_built_wheel_without_checkout_shadowing():
     assert "pytest -c /dev/null tests" in run_script
     assert 'cd "$GITHUB_WORKSPACE"' in run_script
     assert 'cd "$tmpdir"' not in run_script
+
+
+def test_pre_commit_lock_keeps_both_dependency_fixes():
+    """A single lock refresh must preserve both updates from PRs #23 and #25."""
+    with (REPO_ROOT / "uv.lock").open("rb") as stream:
+        packages = tomllib.load(stream)["package"]
+
+    for name, minimum in (("virtualenv", "21.14.13"), ("filelock", "4.3.0")):
+        versions = [Version(p["version"]) for p in packages if p["name"] == name]
+        assert versions, f"{name} missing from development lock"
+        assert min(versions) >= Version(minimum), (name, versions)
 
 
 def test_root_license_remains_apache_2_0():

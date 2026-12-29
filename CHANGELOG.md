@@ -40,6 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Updated the pre-commit development environment to virtualenv 21.16.0 and
+  filelock 4.3.0 together. The runtime dependency list is unchanged.
+
 - `meminit init` now ignores both `.meminit/cache/` and `.meminit.lock`, preventing
   rebuildable runtime state from being staged and flagged by secret scanners.
 - `check_all_envelopes.py` now pins `uv run` to the checkout and targets the temp
