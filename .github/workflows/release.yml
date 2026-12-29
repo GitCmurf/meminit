@@ -71,7 +71,7 @@ jobs:
           # Run pytest from a clean directory so the checkout's pyproject
           # pythonpath setting cannot shadow the installed wheel.
           uv pip install "${GITHUB_WORKSPACE}"/dist/*.whl
-          uv pip install pytest pytest-cov pydantic pyyaml rich jsonschema python-frontmatter click
+          uv pip install pytest pytest-cov packaging pydantic pyyaml rich jsonschema python-frontmatter click
           # Smoke test the CLI
           meminit --version
           meminit doctor --root "$GITHUB_WORKSPACE" --format json

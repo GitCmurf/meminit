@@ -35,9 +35,12 @@ def test_ci_jobs_create_a_virtual_environment_before_installing_dependencies():
     for job_name in ("docops", "python", "slow-scale"):
         steps = workflow["jobs"][job_name]["steps"]
         assert step_index_uses(steps, "actions/setup-python@v5") < step_index(steps, "uv venv")
-        assert step_index(steps, "uv venv") < step_index(
-            steps, 'uv pip install --python .venv/bin/python -e ".[dev]"'
-        )
+        assert step_index(steps, "uv venv") < step_index(steps, "uv sync --locked --extra dev")
+
+    steps = workflow["jobs"]["python"]["steps"]
+    assert step_index(steps, "uv sync --locked --extra dev") < step_index(
+        steps, "uv run --locked --extra dev pre-commit run --all-files"
+    )
 
 
 def test_gitleaks_scans_have_full_history_available():

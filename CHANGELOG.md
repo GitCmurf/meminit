@@ -41,7 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Updated the pre-commit development environment to virtualenv 21.16.0 and
-  filelock 4.3.0 together. The runtime dependency list is unchanged.
+  filelock 4.3.0 together. CI now installs the locked development dependencies
+  before running hooks and tests. The runtime dependency list is unchanged.
 
 - `meminit init` now ignores both `.meminit/cache/` and `.meminit.lock`, preventing
   rebuildable runtime state from being staged and flagged by secret scanners.
